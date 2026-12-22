@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Files | KANGUVA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container nav-container">
+            <a href="{{ url_for('home') }}" class="logo">KANGUVA<span>.</span></a>
+            <a href="{{ url_for('home') }}" class="text-link">← Back to Home</a>
+        </div>
+    </header>
+
+    <main class="upload-page">
+        <div class="upload-form-card">
+            <span class="eyebrow">CONTRIBUTE TO KANGUVA</span>
+            <h1>Upload Your <span>Resource</span></h1>
+            <p class="form-intro">Share useful code, presentations and project files.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" enctype="multipart/form-data">
+                <label for="title">Resource Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="Enter resource title"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="description">Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe your resource"
+                    rows="4"
+                    maxlength="500"
+                ></textarea>
+
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <option value="">Select a category</option>
+                    <option value="Code">Source Code</option>
+                    <option value="PPT">PPT Models</option>
+                    <option value="Other">Other Resources</option>
+                </select>
+
+                <label for="file">Choose File</label>
+                <input
+                    type="file"
+                    id="file"
+                    name="file"
+                    accept=".py,.js,.html,.css,.java,.c,.cpp,.txt,.pdf,.ppt,.pptx,.doc,.docx,.zip,.png,.jpg,.jpeg,.webp"
+                    required
+                >
+
+                <p class="upload-hint">
+                    Allowed: code files, PDF, PPT, DOC, ZIP and images.
+                    Maximum file size: 25 MB.
+                </p>
+
+                <button type="submit" class="button submit-upload">
+                    Upload Resource ↑
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <a href="{{ url_for('home') }}" class="logo">KANGUVA<span>.</span></a>
+            <p>Share knowledge. Build the future.</p>
+            <span class="copyright">© 2026 KANGUVA</span>
+        </div>
+    </footer>
+
+</body>
+</html>

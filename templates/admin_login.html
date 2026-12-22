@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | KANGUVA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="upload-page">
+        <div class="upload-form-card">
+            <a href="{{ url_for('home') }}" class="logo">KANGUVA<span>.</span></a>
+            <h1 style="margin-top:25px">Admin <span>Login</span></h1>
+            <p class="form-intro">Sign in to manage KANGUVA resources.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       autocomplete="username" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       autocomplete="current-password" required>
+
+                <button type="submit" class="button submit-upload">
+                    Login to Dashboard
+                </button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

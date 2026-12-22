@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | KANGUVA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-container">
+            <a href="{{ url_for('home') }}" class="logo">KANGUVA<span>.</span></a>
+            <form method="POST" action="{{ url_for('admin_logout') }}">
+                <button class="button button-small" type="submit">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="content-section">
+        <div class="container">
+            <span class="eyebrow">CONTROL PANEL</span>
+            <h1>Admin Dashboard</h1>
+            <p class="form-intro">Manage uploaded community resources.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <div class="resource-card" style="margin:25px 0">
+                <span class="eyebrow">TOTAL RESOURCES</span>
+                <h2>{{ total_files }}</h2>
+            </div>
+
+            <h2 style="margin-bottom:20px">Uploaded Files</h2>
+
+            {% if files %}
+                <div class="resource-grid">
+                    {% for file in files %}
+                        <article class="resource-card">
+                            <span class="tag">{{ file.category }}</span>
+                            <h3 style="margin-top:15px">{{ file.title }}</h3>
+                            <p>{{ file.description or "No description" }}</p>
+                            <p style="margin-top:12px">
+                                <small>{{ file.original_name }}</small>
+                            </p>
+                            <div class="card-footer">
+                                <a href="{{ url_for('download_file', file_id=file.id) }}">
+                                    Download ↓
+                                </a>
+                                <form method="POST"
+                                      action="{{ url_for('admin_delete_file', file_id=file.id) }}"
+                                      onsubmit="return confirm('Delete this resource permanently?');">
+                                    <button type="submit"
+                                            style="background:#9f303d;color:white;border:0;padding:8px 12px;border-radius:6px;cursor:pointer">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-resources">
+                    <h3>No resources uploaded yet</h3>
+                    <p>Uploaded resources will appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

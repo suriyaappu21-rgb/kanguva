@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="KANGUVA - Share and discover coding resources, project files and presentation templates.">
+    <title>KANGUVA | Code & PPT Sharing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container nav-container">
+            <a href="#" class="logo">KANGUVA<span>.</span></a>
+
+            <nav class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#code">Code</a>
+                <a href="#presentations">PPT Models</a>
+                <a href="#resources">Resources</a>
+            </nav>
+
+            <a href="{{ url_for('upload_file') }}" class="button button-small">Upload Files +</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="container hero-content">
+                <span class="eyebrow">YOUR DIGITAL RESOURCE HUB</span>
+                <h1>Discover. Share.<br><span>Build Something Great.</span></h1>
+                <p class="hero-description">
+                    Explore useful source codes, project files, presentation templates
+                    and learning resources — all in one place.
+                </p>
+
+                <div class="search-box">
+                    <span class="search-icon">⌕</span>
+                    <input
+                        type="search"
+                        id="resourceSearch"
+                        placeholder="Search code, PPT templates, projects..."
+                        aria-label="Search resources"
+                    >
+                    <button type="button" id="searchButton">Search</button>
+                </div>
+
+                <div class="hero-actions">
+                    <a href="#code" class="button">Explore Resources <span>→</span></a>
+                    <a href="#upload" class="text-link">Share your work ↗</a>
+                </div>
+
+                <div class="hero-note">
+                    <span class="status-dot"></span>
+                    A community space for sharing knowledge
+                </div>
+            </div>
+        </section>
+
+        <section class="category-strip">
+            <div class="container category-grid">
+                <a href="#code" class="category-item">
+                    <span class="category-icon">&lt;/&gt;</span>
+                    <span><strong>Source Code</strong><small>Programming projects</small></span>
+                </a>
+                <a href="#presentations" class="category-item">
+                    <span class="category-icon">▤</span>
+                    <span><strong>PPT Templates</strong><small>Ready-to-use slides</small></span>
+                </a>
+                <a href="#resources" class="category-item">
+                    <span class="category-icon">⇩</span>
+                    <span><strong>Downloads</strong><small>Useful project files</small></span>
+                </a>
+            </div>
+        </section>
+
+        <section class="content-section" id="code">
+            <div class="container">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">EXPLORE AND LEARN</span>
+                        <h2>Popular <span>Code</span></h2>
+                        <p>Discover source code and programming projects.</p>
+                    </div>
+                    <a href="#resources" class="view-link">Explore resources →</a>
+                </div>
+
+                <div class="resource-grid">
+                    <article class="resource-card searchable-card">
+                        <div class="card-top">
+                            <span class="file-icon code-icon">PY</span>
+                            <span class="tag">Python</span>
+                        </div>
+                        <h3>Python Projects</h3>
+                        <p>Explore beginner-friendly Python source code and project ideas.</p>
+                        <div class="card-footer">
+                            <span>Source Code</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+                    </article>
+
+                    <article class="resource-card searchable-card">
+                        <div class="card-top">
+                            <span class="file-icon html-icon">HT</span>
+                            <span class="tag">HTML / CSS</span>
+                        </div>
+                        <h3>Web Development</h3>
+                        <p>Discover website layouts, frontend examples and UI projects.</p>
+                        <div class="card-footer">
+                            <span>Web Projects</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+                    </article>
+
+                    <article class="resource-card searchable-card">
+                        <div class="card-top">
+                            <span class="file-icon js-icon">JS</span>
+                            <span class="tag">JavaScript</span>
+                        </div>
+                        <h3>JavaScript Projects</h3>
+                        <p>Find interactive web components and JavaScript examples.</p>
+                        <div class="card-footer">
+                            <span>Source Code</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section alternate-section" id="presentations">
+            <div class="container">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PRESENTATION COLLECTION</span>
+                        <h2>PPT <span>Models</span></h2>
+                        <p>Presentation ideas and templates for your projects.</p>
+                    </div>
+                    <a href="#resources" class="view-link">View collection →</a>
+                </div>
+
+                <div class="resource-grid">
+                    <article class="resource-card searchable-card">
+                        <div class="card-top">
+                            <span class="file-icon ppt-icon">PPT</span>
+                            <span class="tag">Academic</span>
+                        </div>
+                        <h3>Project Presentation</h3>
+                        <p>Professional presentation layouts for academic projects.</p>
+                        <div class="card-footer">
+                            <span>Presentation</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+                    </article>
+
+                    <article class="resource-card searchable-card">
+                        <div class="card-top">
+                            <span class="file-icon ppt-icon">PPT</span>
+                            <span class="tag">Business</span>
+                        </div>
+                        <h3>Business Presentation</h3>
+                        <p>Clean and modern slides for business presentations.</p>
+                        <div class="card-footer">
+                            <span>Presentation</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+                    </article>
+
+                    <article class="resource-card searchable-card">
+                        <div class="card-top">
+                            <span class="file-icon ppt-icon">PPT</span>
+                            <span class="tag">Education</span>
+                        </div>
+                        <h3>Educational Slides</h3>
+                        <p>Simple slide ideas for lessons, seminars and workshops.</p>
+                        <div class="card-footer">
+                            <span>Presentation</span>
+                            <span class="card-arrow">↗</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="content-section" id="resources">
+            <div class="container">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">RESOURCE LIBRARY</span>
+                        <h2>Download <span>Resources</span></h2>
+                        <p>Find useful materials for learning and development.</p>
+                    </div>
+                </div>
+
+                <div class="resource-banner">
+                    <div>
+                        <span class="eyebrow">KEEP BUILDING</span>
+                        <h2>Your next project starts here.</h2>
+                        <p>Explore shared resources and get inspired to create something new.</p>
+                    </div>
+                    <a href="#code" class="button">Explore Now →</a>
+                </div>
+            </div>
+
+{% if files %}
+    <div class="uploaded-heading">
+        <h3>Recently Uploaded Resources</h3>
+        <p>Explore files shared by the community.</p>
+    </div>
+
+    <div class="resource-grid">
+        {% for file in files %}
+            <article class="resource-card">
+                <div class="card-top">
+                    <span class="file-icon code-icon">{{ file.category }}</span>
+                    <span class="tag">{{ file.category }}</span>
+                </div>
+
+                <h3>{{ file.title }}</h3>
+                <p>{{ file.description or "No description provided." }}</p>
+
+                <div class="card-footer">
+                    <span>{{ file.original_name }}</span>
+                    <a class="card-arrow"
+                       href="{{ url_for('download_file', file_id=file.id) }}"
+                       aria-label="Download {{ file.title }}">↓</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-resources">
+        <h3>No uploads yet</h3>
+        <p>Be the first to share a resource with the community.</p>
+    </div>
+{% endif %}
+
+        </section>
+
+        <section class="upload-section" id="upload">
+            <div class="container upload-box">
+                <div>
+                    <span class="eyebrow">CONTRIBUTE TO THE COMMUNITY</span>
+                    <h2>Have something useful to share?</h2>
+                    <p>Share your code, presentations and project resources with others.</p>
+                </div>
+                <a href="{{ url_for('upload_file') }}">Upload Feature – Coming Next</a>
+            </div>
+        </section>
+
+        <section class="no-results container" id="noResults" hidden>
+            <h3>No resources found</h3>
+            <p>Try another search keyword.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <a href="#home" class="logo">KANGUVA<span>.</span></a>
+            <p>Share knowledge. Build the future.</p>
+            <span class="copyright">© 2026 KANGUVA. All rights reserved.</span>
+        </div>
+    </footer>
+
+    <script>
+        const searchInput = document.getElementById("resourceSearch");
+        const searchButton = document.getElementById("searchButton");
+        const cards = document.querySelectorAll(".searchable-card");
+        const noResults = document.getElementById("noResults");
+
+        function searchResources() {
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const matches = card.textContent.toLowerCase().includes(query);
+                card.hidden = !matches;
+                if (matches) visibleCount++;
+            });
+
+            noResults.hidden = visibleCount !== 0;
+        }
+
+        searchButton.addEventListener("click", searchResources);
+
+        searchInput.addEventListener("input", searchResources);
+
+        searchInput.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                searchResources();
+            }
+        });
+    </script>
+
+</body>
+</html>
