@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share Code | KANGUVA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .code-editor {
+            width: 100%;
+            min-height: 350px;
+            padding: 18px;
+            background: #080d18;
+            color: #d6e4ff;
+            border: 1px solid #29364c;
+            border-radius: 10px;
+            font-family: Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        .code-editor:focus {
+            outline: 1px solid #3985ff;
+        }
+
+        .share-hint {
+            color: #929db0;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="container nav-container">
+        <a href="{{ url_for('home') }}" class="logo">KANGUVA<span>.</span></a>
+        <a href="{{ url_for('home') }}" class="text-link">← Back to Home</a>
+    </div>
+</header>
+
+<main class="upload-page">
+
+    <div class="upload-form-card">
+
+        <span class="eyebrow">DEVELOPER COMMUNITY</span>
+
+        <h1>Share Your <span>Code</span></h1>
+
+        <p class="form-intro">
+            Write or paste your source code and share it with the world.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label for="title">Code Title</label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Enter code title"
+                maxlength="100"
+                required
+            >
+
+            <label for="description">Description</label>
+            <textarea
+                id="description"
+                name="description"
+                placeholder="Describe your code"
+                rows="3"
+                maxlength="500"
+            ></textarea>
+
+            <label for="language">Programming Language</label>
+
+            <select id="language" name="language" required>
+                <option value="">Select Language</option>
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+                <option value="java">Java</option>
+                <option value="c">C</option>
+                <option value="cpp">C++</option>
+                <option value="text">Plain Text</option>
+            </select>
+
+            <label for="source_code">Your Source Code</label>
+
+            <textarea
+                id="source_code"
+                name="source_code"
+                class="code-editor"
+                placeholder="Write or paste your code here..."
+                spellcheck="false"
+                required
+            ></textarea>
+
+            <p class="share-hint">
+                Maximum code size: 2 MB.
+            </p>
+
+            <button type="submit" class="button submit-upload">
+                Share Code ↑
+            </button>
+
+        </form>
+
+    </div>
+
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-content">
+        <a href="{{ url_for('home') }}" class="logo">KANGUVA<span>.</span></a>
+        <p>Share knowledge. Build the future.</p>
+        <span class="copyright">© 2026 KANGUVA</span>
+    </div>
+</footer>
+
+</body>
+</html>

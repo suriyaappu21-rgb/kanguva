@@ -1,29 +1,35 @@
 
 import os
-import sqlite3
 import uuid
-from datetime import datetime
+import io
+import mimetypes
 from functools import wraps
+
 from dotenv import load_dotenv
-from flask import session
-from werkzeug.security import check_password_hash
 from flask import (
-    Flask, render_template, request,
-    redirect, url_for, flash, send_from_directory, abort
+    Flask, render_template, request, redirect,
+    url_for, flash, session, abort, send_file
 )
 from werkzeug.utils import secure_filename
+from werkzeug.security import check_password_hash
+from supabase import create_client
+
+# Load environment variables
 load_dotenv()
+
 app = Flask(__name__)
 app.secret_key = os.environ["SECRET_KEY"]
 
-# Storage settings
-UPLOAD_FOLDER = os.path.join(app.root_path, "uploads")
-DATABASE = os.path.join(app.root_path, "kanguva.db")
+# Supabase connection
+supabase = create_client(
+    os.environ["SUPABASE_URL"],
+    os.environ["SUPABASE_KEY"]
+)
 
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB
+BUCKET_NAME = "kanguva-files"
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+# Upload settings
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {
     "py", "js", "html", "css", "java", "c", "cpp",
@@ -34,27 +40,6 @@ ALLOWED_EXTENSIONS = {
 ALLOWED_CATEGORIES = {"Code", "PPT", "Other"}
 
 
-def get_db():
-    connection = sqlite3.connect(DATABASE)
-    connection.row_factory = sqlite3.Row
-    return connection
-
-
-def init_db():
-    with get_db() as db:
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS files (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT NOT NULL,
-                description TEXT,
-                category TEXT NOT NULL,
-                original_name TEXT NOT NULL,
-                stored_name TEXT NOT NULL,
-                uploaded_at TEXT NOT NULL
-            )
-        """)
-
-
 def allowed_file(filename):
     return (
         "." in filename
@@ -62,19 +47,73 @@ def allowed_file(filename):
     )
 
 
+# Homepage
 @app.route("/")
 def home():
-    with get_db() as db:
-        files = db.execute(
-            "SELECT * FROM files ORDER BY id DESC"
-        ).fetchall()
+    result = (
+        supabase.table("files")
+        .select("*")
+        .order("id", desc=True)
+        .execute()
+    )
+
+    files = result.data or []
 
     return render_template("index.html", files=files)
 
+# Direct Code Sharing
+@app.route("/share-code", methods=["GET", "POST"])
+def share_code():
 
+    if request.method == "POST":
+
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+        language = request.form.get("language", "").strip().lower()
+        source_code = request.form.get("source_code", "").strip()
+
+        allowed_languages = [
+            "python", "javascript", "html", "css",
+            "java", "c", "cpp", "text"
+        ]
+
+        if not title or not source_code:
+            flash("Please enter a title and code.", "error")
+            return redirect(url_for("share_code"))
+
+        if language not in allowed_languages:
+            flash("Please select a valid programming language.", "error")
+            return redirect(url_for("share_code"))
+
+        if len(source_code.encode("utf-8")) > 2 * 1024 * 1024:
+            flash("Code size cannot exceed 2 MB.", "error")
+            return redirect(url_for("share_code"))
+
+        try:
+            supabase.table("files").insert({
+                "title": title,
+                "description": description,
+                "category": "Code",
+                "original_name": f"{title}.{language}",
+                "stored_name": "",
+                "source_code": source_code
+            }).execute()
+
+            flash("Your code was shared successfully!", "success")
+            return redirect(url_for("home"))
+
+        except Exception as error:
+            print("CODE SHARE ERROR:", error)
+            flash("Unable to share code. Please try again.", "error")
+            return redirect(url_for("share_code"))
+
+    return render_template("share_code.html")
+# Upload page
 @app.route("/upload", methods=["GET", "POST"])
 def upload_file():
+
     if request.method == "POST":
+
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
         category = request.form.get("category", "").strip()
@@ -100,73 +139,244 @@ def upload_file():
 
         extension = original_name.rsplit(".", 1)[1].lower()
         stored_name = f"{uuid.uuid4().hex}.{extension}"
-        file_path = os.path.join(UPLOAD_FOLDER, stored_name)
 
-        uploaded_file.save(file_path)
+        file_data = uploaded_file.read()
+
+        content_type = (
+            uploaded_file.mimetype
+            or mimetypes.guess_type(original_name)[0]
+            or "application/octet-stream"
+        )
+
+        storage_uploaded = False
 
         try:
-            with get_db() as db:
-                db.execute("""
-                    INSERT INTO files
-                    (title, description, category, original_name,
-                     stored_name, uploaded_at)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                """, (
-                    title,
-                    description,
-                    category,
-                    original_name,
-                    stored_name,
-                    datetime.now().strftime("%Y-%m-%d %H:%M")
-                ))
-        except Exception:
-            if os.path.exists(file_path):
-                os.remove(file_path)
-            raise
+            # Upload file to Supabase Storage
+            supabase.storage.from_(BUCKET_NAME).upload(
+                stored_name,
+                file_data,
+                file_options={
+                    "content-type": content_type,
+                    "upsert": "false"
+                }
+            )
 
-        flash("Your file was uploaded successfully!", "success")
-        return redirect(url_for("home"))
+            storage_uploaded = True
+
+            # Save file information to Supabase Database
+            supabase.table("files").insert({
+                "title": title,
+                "description": description,
+                "category": category,
+                "original_name": original_name,
+                "stored_name": stored_name
+            }).execute()
+
+            flash(
+                "Your file was uploaded successfully!",
+                "success"
+            )
+
+            return redirect(url_for("home"))
+
+        except Exception as error:
+
+            print("UPLOAD ERROR:", error)
+
+            # Remove uploaded file if database insert fails
+            if storage_uploaded:
+                try:
+                    supabase.storage.from_(BUCKET_NAME).remove(
+                        [stored_name]
+                    )
+                except Exception as cleanup_error:
+                    print("STORAGE CLEANUP ERROR:", cleanup_error)
+
+            flash(
+                "Upload failed. Please try again.",
+                "error"
+            )
+
+            return redirect(url_for("upload_file"))
 
     return render_template("upload.html")
 
 
+# Download file from private Supabase bucket
 @app.route("/download/<int:file_id>")
 def download_file(file_id):
-    with get_db() as db:
-        file_record = db.execute(
-            "SELECT * FROM files WHERE id = ?", (file_id,)
-        ).fetchone()
 
-    if file_record is None:
-        abort(404)
-
-    return send_from_directory(
-        app.config["UPLOAD_FOLDER"],
-        file_record["stored_name"],
-        as_attachment=True,
-        download_name=file_record["original_name"]
+    result = (
+        supabase.table("files")
+        .select("*")
+        .eq("id", file_id)
+        .limit(1)
+        .execute()
     )
 
+    if not result.data:
+        abort(404)
 
+    file_record = result.data[0]
+
+    try:
+        file_data = supabase.storage.from_(BUCKET_NAME).download(
+            file_record["stored_name"]
+        )
+
+        content_type = (
+            mimetypes.guess_type(file_record["original_name"])[0]
+            or "application/octet-stream"
+        )
+
+        return send_file(
+            io.BytesIO(file_data),
+            mimetype=content_type,
+            as_attachment=True,
+            download_name=file_record["original_name"]
+        )
+
+    except Exception as error:
+        print("DOWNLOAD ERROR:", error)
+        flash("Unable to download this file. Please try again.", "error")
+        return redirect(url_for("home"))
+
+# Code Preview
+@app.route("/view/<int:file_id>")
+def view_code(file_id):
+
+    result = (
+        supabase.table("files")
+        .select("*")
+        .eq("id", file_id)
+        .limit(1)
+        .execute()
+    )
+
+    if not result.data:
+        abort(404)
+
+    file_record = result.data[0]
+
+    extension = file_record["original_name"].rsplit(".", 1)[-1].lower()
+
+    language_map = {
+        "py": "python",
+        "python": "python",
+        "js": "javascript",
+        "javascript": "javascript",
+        "html": "xml",
+        "css": "css",
+        "java": "java",
+        "c": "c",
+        "cpp": "cpp",
+        "txt": "plaintext",
+        "text": "plaintext"
+    }
+
+    if extension not in language_map:
+        abort(404)
+
+    try:
+
+        # Directly Shared Code - Get from Database
+        if file_record.get("source_code") is not None:
+            source_code = file_record["source_code"]
+
+        # Uploaded Code File - Get from Supabase Storage
+        else:
+            file_data = supabase.storage.from_(BUCKET_NAME).download(
+                file_record["stored_name"]
+            )
+
+            if len(file_data) > 2 * 1024 * 1024:
+                abort(413)
+
+            source_code = file_data.decode("utf-8-sig")
+
+    except UnicodeDecodeError:
+        flash("Unable to display this file as text.", "error")
+        return redirect(url_for("home"))
+
+    except Exception as error:
+        print("CODE PREVIEW ERROR:", error)
+        flash("Unable to load code preview.", "error")
+        return redirect(url_for("home"))
+
+    return render_template(
+        "view.html",
+        file=file_record,
+        source_code=source_code,
+        language=language_map[extension]
+    )
+
+# PDF Preview
+@app.route("/pdf-preview/<int:file_id>")
+def view_pdf(file_id):
+
+    result = (
+        supabase.table("files")
+        .select("*")
+        .eq("id", file_id)
+        .limit(1)
+        .execute()
+    )
+
+    if not result.data:
+        abort(404)
+
+    file_record = result.data[0]
+
+    extension = file_record["original_name"].rsplit(".", 1)[-1].lower()
+
+    if extension != "pdf":
+        abort(404)
+
+    try:
+        file_data = supabase.storage.from_(BUCKET_NAME).download(
+            file_record["stored_name"]
+        )
+
+        return send_file(
+            io.BytesIO(file_data),
+            mimetype="application/pdf",
+            as_attachment=False,
+            download_name=file_record["original_name"]
+        )
+
+    except Exception as error:
+        print("PDF PREVIEW ERROR:", error)
+        abort(500)
+# File size error
 @app.errorhandler(413)
 def file_too_large(error):
-    flash("File is too large. Maximum allowed size is 25 MB.", "error")
+    flash(
+        "File is too large. Maximum allowed size is 25 MB.",
+        "error"
+    )
     return redirect(url_for("upload_file"))
 
 
-init_db()
+# Admin protection
 def admin_required(function):
+
     @wraps(function)
     def wrapper(*args, **kwargs):
+
         if not session.get("is_admin"):
             return redirect(url_for("admin_login"))
+
         return function(*args, **kwargs)
+
     return wrapper
 
 
+# Admin login
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
+
     if request.method == "POST":
+
         username = request.form.get("username", "")
         password = request.form.get("password", "")
 
@@ -178,8 +388,10 @@ def admin_login():
             and password_hash
             and check_password_hash(password_hash, password)
         ):
+
             session.clear()
             session["is_admin"] = True
+
             return redirect(url_for("admin_dashboard"))
 
         flash("Invalid username or password.", "error")
@@ -187,17 +399,20 @@ def admin_login():
     return render_template("admin_login.html")
 
 
+# Admin dashboard
 @app.route("/admin")
 @admin_required
 def admin_dashboard():
-    with get_db() as db:
-        files = db.execute(
-            "SELECT * FROM files ORDER BY id DESC"
-        ).fetchall()
 
-        total_files = db.execute(
-            "SELECT COUNT(*) FROM files"
-        ).fetchone()[0]
+    result = (
+        supabase.table("files")
+        .select("*")
+        .order("id", desc=True)
+        .execute()
+    )
+
+    files = result.data or []
+    total_files = len(files)
 
     return render_template(
         "admin_dashboard.html",
@@ -206,35 +421,53 @@ def admin_dashboard():
     )
 
 
+# Admin delete file
 @app.route("/admin/delete/<int:file_id>", methods=["POST"])
 @admin_required
 def admin_delete_file(file_id):
-    with get_db() as db:
-        file_record = db.execute(
-            "SELECT * FROM files WHERE id = ?", (file_id,)
-        ).fetchone()
 
-        if file_record is None:
-            abort(404)
+    result = (
+        supabase.table("files")
+        .select("*")
+        .eq("id", file_id)
+        .limit(1)
+        .execute()
+    )
 
-        file_path = os.path.join(
-            app.config["UPLOAD_FOLDER"],
-            file_record["stored_name"]
+    if not result.data:
+        abort(404)
+
+    file_record = result.data[0]
+
+    try:
+        # Delete from Supabase Storage
+        supabase.storage.from_(BUCKET_NAME).remove(
+            [file_record["stored_name"]]
         )
 
-        db.execute("DELETE FROM files WHERE id = ?", (file_id,))
+        # Delete database record
+        supabase.table("files").delete().eq(
+            "id", file_id
+        ).execute()
 
-    if os.path.isfile(file_path):
-        os.remove(file_path)
+        flash("Resource deleted successfully.", "success")
 
-    flash("Resource deleted successfully.", "success")
+    except Exception as error:
+        print("DELETE ERROR:", error)
+        flash("Unable to delete this resource.", "error")
+
     return redirect(url_for("admin_dashboard"))
 
 
+# Admin logout
 @app.route("/admin/logout", methods=["POST"])
 @admin_required
 def admin_logout():
+
     session.clear()
+
     return redirect(url_for("admin_login"))
+
+
 if __name__ == "__main__":
     app.run(debug=True)

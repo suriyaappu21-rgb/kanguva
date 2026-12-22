@@ -1,0 +1,297 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ file.title }} | KANGUVA</title>
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlightjs-line-numbers.js/2.9.0/highlightjs-line-numbers.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #080b14;
+            color: #f4f7ff;
+            font-family: Inter, Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 20px 7%;
+            border-bottom: 1px solid #202b3d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            color: #54d6ed;
+            font-size: 25px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .back {
+            color: #929db0;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .file-info {
+            margin-bottom: 25px;
+        }
+
+        .file-info h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .file-info p {
+            color: #929db0;
+            margin-top: 7px;
+            font-size: 13px;
+        }
+
+        .editor {
+            border: 1px solid #26344b;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #0d1117;
+        }
+
+        .editor-header {
+            background: #151d2d;
+            padding: 15px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filename {
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button, .download {
+            border: none;
+            padding: 10px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .copy-btn {
+            background: #263449;
+            color: white;
+        }
+
+        .fullscreen-btn {
+            background: #263449;
+            color: white;
+        }
+
+        .download {
+            background: #2563eb;
+            color: white;
+        }
+
+        button:hover, .download:hover {
+            opacity: 0.85;
+        }
+
+        pre {
+            margin: 0;
+            padding: 20px 10px;
+            overflow: auto;
+            font-size: 14px;
+            line-height: 1.7;
+            min-height: 250px;
+        }
+
+        pre code {
+            font-family: Consolas, "Courier New", monospace;
+        }
+
+        .hljs-ln-numbers {
+            color: #64748b;
+            text-align: right;
+            padding-right: 15px;
+            border-right: 1px solid #263449;
+            user-select: none;
+        }
+
+        .hljs-ln-code {
+            padding-left: 15px;
+        }
+
+        .editor:fullscreen {
+            background: #0d1117;
+            overflow: auto;
+        }
+
+        .editor:fullscreen pre {
+            height: calc(100vh - 65px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin-top: 30px;
+            }
+
+            .file-info h1 {
+                font-size: 22px;
+            }
+
+            pre {
+                font-size: 12px;
+            }
+
+            header {
+                padding: 18px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="{{ url_for('home') }}" class="logo">KANGUVA</a>
+    <a href="{{ url_for('home') }}" class="back">← Back to Home</a>
+</header>
+
+<main class="container">
+
+    <section class="file-info">
+        <h1>{{ file.title }}</h1>
+        <p>{{ file.description or "No description provided." }}</p>
+        <p>Category: {{ file.category }}</p>
+    </section>
+
+    <section class="editor" id="codeEditor">
+
+        <div class="editor-header">
+
+            <span class="filename">
+                {{ file.original_name }}
+            </span>
+
+            <div class="actions">
+
+                <button class="copy-btn" onclick="copyCode()">
+                    Copy Code
+                </button>
+
+                <button class="fullscreen-btn" onclick="toggleFullscreen()">
+                    Full Screen
+                </button>
+
+                <a class="download"
+                   href="{{ url_for('download_file', file_id=file.id) }}">
+                    Download
+                </a>
+
+            </div>
+        </div>
+
+        <pre><code id="sourceCode" class="language-plaintext">{{ source_code }}</code></pre>
+
+    </section>
+
+</main>
+
+<footer>
+    © 2026 KANGUVA. Share Knowledge. Build Together.
+</footer>
+
+<script>
+    const extension = {{ language | tojson }};
+
+    const languageMap = {
+        py: "python",
+        js: "javascript",
+        html: "xml",
+        css: "css",
+        java: "java",
+        c: "c",
+        cpp: "cpp",
+        txt: "plaintext"
+    };
+
+    const codeElement = document.getElementById("sourceCode");
+    const language = languageMap[extension] || "plaintext";
+
+    codeElement.className = "language-" + language;
+
+    hljs.highlightElement(codeElement);
+
+    if (typeof hljs.lineNumbersBlock === "function") {
+        hljs.lineNumbersBlock(codeElement);
+    }
+
+    function copyCode() {
+        const code = codeElement.textContent;
+        const button = document.querySelector(".copy-btn");
+
+        navigator.clipboard.writeText(code)
+            .then(() => {
+                button.textContent = "Copied!";
+
+                setTimeout(() => {
+                    button.textContent = "Copy Code";
+                }, 2000);
+            })
+            .catch(() => {
+                alert("Unable to copy code. Please copy manually.");
+            });
+    }
+
+    function toggleFullscreen() {
+        const editor = document.getElementById("codeEditor");
+
+        if (!document.fullscreenElement) {
+            editor.requestFullscreen();
+        } else {
+            document.exitFullscreen();
+        }
+    }
+</script>
+
+</body>
+</html>

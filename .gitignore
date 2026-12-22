@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 kanguva.db
 uploads/
+app.py-backup
