@@ -836,174 +836,167 @@ input {
     color: white;
 }
 
-/* KANGUVA - Ice Crystal & Snowfall */
+/* =================================
+   KANGUVA COLORFUL ANIMATIONS
+================================= */
 
-body {
-    position: relative;
-    isolation: isolate;
-    background: #050b18;
-}
-
-/* Blue Crystal Glow */
-body::before {
-    content: "";
+.bg-effects {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
+    overflow: hidden;
     pointer-events: none;
-
-    background:
-        radial-gradient(ellipse at 20% 30%,
-            rgba(0, 150, 255, 0.28), transparent 40%),
-        radial-gradient(ellipse at 80% 60%,
-            rgba(0, 220, 255, 0.20), transparent 40%),
-        linear-gradient(135deg,
-            #050b18, #0b1b35, #07101f);
-
-    background-size: 200% 200%;
-    animation: iceGlow 15s ease-in-out infinite alternate;
 }
 
-/* Falling Snowflakes */
-body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
+.bg-aurora {
+    position: absolute;
+    width: 120%;
+    height: 120%;
+    top: -10%;
+    left: -10%;
+    background: conic-gradient(
+        from 0deg,
+        rgba(0, 225, 255, 0.12),
+        rgba(130, 40, 255, 0.16),
+        rgba(255, 40, 100, 0.12),
+        rgba(255, 190, 40, 0.12),
+        rgba(0, 225, 255, 0.12)
+    );
+    filter: blur(100px);
+    animation: auroraMove 18s ease-in-out infinite alternate;
+}
 
+@keyframes auroraMove {
+    0% {
+        transform: rotate(0deg) scale(1);
+    }
+    100% {
+        transform: rotate(25deg) scale(1.2);
+    }
+}
+
+.bg-orb {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    filter: blur(65px);
+    opacity: 0.35;
+    animation: orbFloat 12s ease-in-out infinite alternate;
+}
+
+.orb-gold {
+    background: #ffb52e;
+    top: 10%;
+    left: 5%;
+}
+
+.orb-red {
+    background: #ff315d;
+    top: 45%;
+    right: 5%;
+    animation-delay: -3s;
+}
+
+.orb-blue {
+    background: #168cff;
+    bottom: 5%;
+    left: 25%;
+    animation-delay: -6s;
+}
+
+.orb-purple {
+    background: #a044ff;
+    top: 20%;
+    right: 25%;
+    animation-delay: -9s;
+}
+
+@keyframes orbFloat {
+    0% {
+        transform: translate(0, 0) scale(0.9);
+    }
+    100% {
+        transform: translate(70px, 50px) scale(1.25);
+    }
+}
+
+.bg-grid {
+    position: absolute;
+    inset: 0;
     background-image:
-        radial-gradient(3px 3px at 20px 30px, white 80%, transparent),
-        radial-gradient(2px 2px at 100px 150px, #b9eaff 80%, transparent),
-        radial-gradient(4px 4px at 200px 80px, white 80%, transparent),
-        radial-gradient(2px 2px at 250px 220px, #d9f5ff 80%, transparent),
-        radial-gradient(3px 3px at 70px 260px, white 80%, transparent);
-
-    background-size: 300px 300px;
-    background-repeat: repeat;
-    opacity: 0.65;
-
-    animation: snowfall 12s linear infinite;
+        linear-gradient(rgba(80, 150, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(80, 150, 255, 0.035) 1px, transparent 1px);
+    background-size: 55px 55px;
+    animation: gridMove 25s linear infinite;
 }
 
-@keyframes iceGlow {
-    from {
-        background-position: 0% 0%;
-    }
-    to {
-        background-position: 100% 100%;
-    }
-}
-
-@keyframes snowfall {
+@keyframes gridMove {
     from {
         background-position: 0 0;
     }
     to {
-        background-position: 100px 600px;
+        background-position: 55px 55px;
     }
 }
 
+/* Keep website content above animations */
+.site-header,
+main,
+.site-footer {
+    position: relative;
+    z-index: 1;
+}
+
+/* Reveal animation behind hero */
+.hero {
+    background: transparent;
+}
+
+/* Logo glow */
+.logo span {
+    animation: logoGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes logoGlow {
+    from {
+        text-shadow: 0 0 5px #00d9ff;
+    }
+    to {
+        text-shadow: 0 0 18px #00d9ff, 0 0 30px #8b5cff;
+    }
+}
+
+/* Rainbow hero text */
+.hero h1 span {
+    background: linear-gradient(
+        90deg,
+        #00eaff,
+        #a855f7,
+        #ff4d8d,
+        #ffc247,
+        #00eaff
+    );
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rainbowText 5s linear infinite;
+}
+
+@keyframes rainbowText {
+    to {
+        background-position: 300% center;
+    }
+}
+
+/* Accessibility */
 @media (prefers-reduced-motion: reduce) {
-    body::before,
-    body::after {
-        animation: none;
-    }
-}
-
-/* KANGUVA Snowflake Animation */
-
-.snowfall {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100vh;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 999;
-}
-
-.snowfall span {
-    position: absolute;
-    top: -50px;
-    color: white;
-    font-size: 25px;
-    opacity: 0.85;
-    animation: fallingSnow linear infinite;
-    text-shadow: 0 0 12px #8be8ff;
-}
-
-.snowfall span:nth-child(1) {
-    left: 5%;
-    animation-duration: 9s;
-}
-
-.snowfall span:nth-child(2) {
-    left: 15%;
-    animation-duration: 12s;
-    animation-delay: 2s;
-    font-size: 18px;
-}
-
-.snowfall span:nth-child(3) {
-    left: 25%;
-    animation-duration: 10s;
-    animation-delay: 4s;
-}
-
-.snowfall span:nth-child(4) {
-    left: 38%;
-    animation-duration: 14s;
-    animation-delay: 1s;
-}
-
-.snowfall span:nth-child(5) {
-    left: 50%;
-    animation-duration: 11s;
-    animation-delay: 3s;
-}
-
-.snowfall span:nth-child(6) {
-    left: 62%;
-    animation-duration: 13s;
-    animation-delay: 5s;
-}
-
-.snowfall span:nth-child(7) {
-    left: 73%;
-    animation-duration: 9s;
-    animation-delay: 2s;
-}
-
-.snowfall span:nth-child(8) {
-    left: 84%;
-    animation-duration: 12s;
-    animation-delay: 4s;
-}
-
-.snowfall span:nth-child(9) {
-    left: 93%;
-    animation-duration: 10s;
-    animation-delay: 1s;
-}
-
-.snowfall span:nth-child(10) {
-    left: 45%;
-    animation-duration: 15s;
-    animation-delay: 6s;
-}
-
-@keyframes fallingSnow {
-    0% {
-        transform: translateY(-50px) rotate(0deg);
-    }
-    100% {
-        transform: translateY(110vh) rotate(360deg);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .snowfall span {
-        animation: none;
+    .bg-aurora,
+    .bg-orb,
+    .bg-grid,
+    .logo span,
+    .hero h1 span {
+        animation: none !important;
     }
 }
